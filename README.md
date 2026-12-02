@@ -198,8 +198,8 @@ Currently the following options are supported:
   entities:
     - _resize
     - _energy_collection_key
-card:
-  ...
+  card:
+    ...
 ```
 
 ### Picture-elements card example
