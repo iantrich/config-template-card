@@ -452,6 +452,7 @@ type CardInternals = {
   _helpers: unknown;
   _initialized: boolean;
   _evaluateTemplate: (template: string) => unknown;
+  _resolveEntities: (hass: unknown) => string[];
   shouldUpdate: (props: Map<string, unknown>) => boolean;
   render: () => unknown;
 };
@@ -568,6 +569,16 @@ describe('ConfigTemplateCard beta regressions', () => {
         configure({ entities: ['*'] });
         expect(internals.shouldUpdate(withOld({ ...states, 'sun.sun': { state: 'below_horizon' } }))).toBe(true);
         expect(warnSpy).toHaveBeenCalledWith(expect.stringContaining('every entity'));
+      });
+
+      it('does not enumerate hass.states when no wildcard is configured (#246)', () => {
+        const ownKeys = vi.fn((target: object) => Reflect.ownKeys(target));
+        const proxyStates = new Proxy(states, { ownKeys });
+        configure({ entities: ['sun.sun', 'light.kitchen'] });
+        card.hass = { states: proxyStates } as never;
+
+        expect(internals.shouldUpdate(new Map<string, unknown>([['hass', { states: proxyStates }]]))).toBe(false);
+        expect(ownKeys).not.toHaveBeenCalled();
       });
     });
   });

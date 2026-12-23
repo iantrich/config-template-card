@@ -549,6 +549,9 @@ export class ConfigTemplateCard extends LitElement {
     const ids = list
       .filter((entity) => entity !== undefined && entity !== null && !isThenable(entity))
       .map((entity) => String(entity));
+    if (!ids.some((id) => id.includes('*'))) {
+      return ids;
+    }
     return expandWildcards(ids, Object.keys(hass.states));
   }
 
